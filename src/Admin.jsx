@@ -406,29 +406,38 @@ function CategoryDishes({ dishes, categories, categoryId, busy, save, message, s
 
 function Availability({ data, busy, save }) {
   const [view, setView] = useState('category');
+  const [query, setQuery] = useState('');
+  const terms = searchTerms(query);
+  const searching = terms.length > 0;
   const labels = new Map(data.categories.map((entry) => [entry.id, entry.name]));
-  const dishes = [...data.items].sort((first, second) => first.name.localeCompare(second.name));
-  if (!dishes.length) return <p>Add a dish to manage its availability.</p>;
+  const dishes = data.items.filter((item) => matchesSearch(terms, item.name))
+    .sort((first, second) => first.name.localeCompare(second.name));
+  if (!data.items.length) return <p>Add a dish to manage its availability.</p>;
   const groups = new Map();
   for (const dish of dishes) {
-    const key = view === 'category' ? dish.category : '';
+    const key = !searching && view === 'category' ? dish.category : '';
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(dish);
   }
-  if (view === 'unavailable') {
+  if (!searching && view === 'unavailable') {
     dishes.sort((first, second) => Number(first.is_available) - Number(second.is_available));
     groups.set('', dishes);
   }
-  const groupKeys = view === 'category'
-    ? [...new Set([...labels.keys(), ...groups.keys()])].filter((key) => groups.has(key)) : [''];
+  const groupKeys = !searching && view === 'category'
+    ? [...new Set([...labels.keys(), ...groups.keys()])].filter((key) => groups.has(key)) : groups.has('') ? [''] : [];
   return <>
-    <label>View <select value={view} onChange={(event) => setView(event.target.value)}>
+    <label>Search dishes <input type="search" value={query} disabled={busy}
+      onChange={(event) => setQuery(event.target.value)} /></label>
+    {searching && <div className="admin-dish-search">
+      <p role="status">{dishes.length ? `${dishes.length} matching dishes` : 'No matching dishes.'}</p>
+    </div>}
+    {!searching && <label>View <select value={view} onChange={(event) => setView(event.target.value)}>
       <option value="category">By category</option><option value="alphabetical">Alphabetical</option>
       <option value="unavailable">Unavailable first</option>
-    </select></label>
+    </select></label>}
     {groupKeys.map((key) => <div key={key}>
       {key && <h3>{labels.get(key) ?? 'Uncategorised'}</h3>}
-      <ul className="admin-availability">
+      <ul className="admin-availability" aria-label={searching ? 'Matching dishes' : undefined}>
         {groups.get(key).map((dish) => <li key={dish.id}>
           <div><strong>{dish.name}</strong>
             <small>{labels.get(dish.category)}{!dish.published && ' · Draft'}</small></div>

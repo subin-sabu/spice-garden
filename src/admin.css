@@ -137,3 +137,6 @@
 
 .admin-brand .brand-wordmark { width: min(270px, 65vw); height: auto; object-fit: contain; }
 .admin-brand { flex-wrap: wrap; }
+.admin-pairing { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 16px; border: 1px solid #d2ded2; border-radius: 12px; }
+.admin-pairing legend { padding: 0 6px; font-weight: 600; }
+.admin-pairing small { color: #54655a; }

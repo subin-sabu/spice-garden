@@ -13,7 +13,7 @@ export const keralaDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kol
 export const isAvailable = (item) => Boolean(item) && item.is_available !== false;
 export const isSpecial = (item, date) => item.special_on === date;
 const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2 });
-export const formatPrice = (paise) => paise == null ? 'Ask staff' : money.format(paise / 100);
+export const formatPrice = (paise) => paise == null ? 'As per Size' : money.format(paise / 100);
 
 
 export function homepageCopy(homepage, dish) {

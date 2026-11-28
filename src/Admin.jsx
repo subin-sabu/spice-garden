@@ -462,34 +462,38 @@ function TaxonomyEditor({ row, entries, busy, save, remove, blockedReason, onDra
   </form>;
 }
 
-function PairingPicker({ dishes, categories, initialValue }) {
+function PairingPicker({ dishes, categories, initialValue, onSelect }) {
   const [query, setQuery] = useState('');
-  const [categoryId, setCategoryId] = useState('');
   const [selectedId, setSelectedId] = useState(initialValue ?? '');
   const terms = searchTerms(query);
-  const sorted = [...dishes].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base', numeric: true }));
-  const results = sorted.filter((item) => (!categoryId || item.category === categoryId) && matchesSearch(terms, item.name));
+  const results = dishes.filter((item) => matchesSearch(terms, item.name))
+    .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base', numeric: true }));
   const selected = dishes.find((item) => item.id === selectedId);
-  const selectedOutsideResults = selected && !results.some((item) => item.id === selectedId);
   const categoryNames = new Map(categories.map((category) => [category.id, category.name]));
+  const choose = (id) => {
+    if (id === selectedId) return;
+    setSelectedId(id);
+    onSelect();
+  };
   return <fieldset className="admin-pairing">
     <legend>Try it with</legend>
+    <input type="hidden" name="paired_item_id" value={selectedId} />
+    <div className="admin-pairing-selection">
+      <span>{selected ? `Selected: ${selected.name}` : 'No pairing selected'}</span>
+      {selectedId && <button type="button" onClick={() => choose('')}>Remove pairing</button>}
+    </div>
     <label>Search pairing dishes <input type="search" value={query} placeholder="Type a dish name"
+      aria-controls="pairing-results"
       onChange={(event) => { event.stopPropagation(); setQuery(event.target.value); }} /></label>
-    <label>Browse by category <select value={categoryId}
-      onChange={(event) => { event.stopPropagation(); setCategoryId(event.target.value); }}>
-      <option value="">All categories</option>
-      {[...categories].sort((a, b) => a.name.localeCompare(b.name)).map((category) =>
-        <option key={category.id} value={category.id}>{category.name}</option>)}
-    </select></label>
-    <label>Partner dish <select name="paired_item_id" value={selectedId} onChange={(event) => setSelectedId(event.target.value)}>
-      <option value="">No pairing</option>
-      {selectedOutsideResults && <option value={selected.id}>{selected.name} · Current selection (outside filters)</option>}
-      {results.map((item) => <option key={item.id} value={item.id}>
-        {item.name} · {categoryNames.get(item.category) ?? 'Uncategorised'}
-      </option>)}
-    </select></label>
-    <small role="status">{results.length ? `${results.length} matching dishes · A–Z` : 'No matching dishes. Try another name or category.'}</small>
+    <small role="status">{results.length ? `${results.length} matching dishes · A–Z` : 'No matching dishes. Try another dish name.'}</small>
+    <ul id="pairing-results" className="admin-pairing-results" aria-label="Pairing dishes">
+      {results.map((item) => <li key={item.id}>
+        <button type="button" aria-pressed={item.id === selectedId} onClick={() => choose(item.id)}>
+          <strong>{item.name}</strong>
+          <small>{categoryNames.get(item.category) ?? 'Uncategorised'}{item.id === selectedId ? ' · Selected' : ''}</small>
+        </button>
+      </li>)}
+    </ul>
   </fieldset>;
 }
 
@@ -534,7 +538,7 @@ function DishEditor({ dish, data, save, busy, onDraft, remove }) {
       defaultValue={values.price_paise == null ? '' : (values.price_paise / 100).toFixed(2)} /></label>
     <label>Short description <textarea name="short_description" maxLength={250} value={shortDescription} onChange={(event) => setShortDescription(event.target.value)} /></label>
     <label>Full description <textarea name="description" maxLength={3000} rows={5} value={description} onChange={(event) => setDescription(event.target.value)} /></label>
-    <PairingPicker dishes={otherDishes} categories={data.categories} initialValue={values.paired_item_id} />
+    <PairingPicker dishes={otherDishes} categories={data.categories} initialValue={values.paired_item_id} onSelect={() => onDraft(true)} />
     {(values.image_urls?.length > 0 || values.image_url) && <label><input name="clear_legacy" type="checkbox" /> Remove imported gallery photos</label>}
     <label>Sort order <input name="order" type="number" defaultValue={values.sort_order} /></label>
     <label><input name="published" type="checkbox" checked={published} onChange={(event) => setPublished(event.target.checked)} /> Published</label>

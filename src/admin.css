@@ -140,3 +140,10 @@
 .admin-pairing { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 16px; border: 1px solid #d2ded2; border-radius: 12px; }
 .admin-pairing legend { padding: 0 6px; font-weight: 600; }
 .admin-pairing small { color: #54655a; }
+
+.admin-pairing-selection { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.admin-pairing-results { list-style: none; padding: 0; margin: 0; max-height: 280px; overflow-y: auto; }
+.admin-pairing-results li + li { margin-top: 6px; }
+.admin-pairing-results button { display: grid; gap: 4px; width: 100%; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.admin-pairing-results button[aria-pressed="true"] { border-color: #226044; background: #edf5ee; color: #174b34; }
+.admin-pairing-results button:focus-visible { outline: 2px solid #226044; outline-offset: -3px; }
